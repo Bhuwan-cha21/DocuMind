@@ -1,0 +1,984 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuMind | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #fff;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 250px;
+            background: #11182b;
+            border-right: 1px solid #293451;
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            color: #9b8cff;
+            font-size: 25px;
+            font-weight: bold;
+            padding: 0 12px;
+            margin-bottom: 40px;
+        }
+
+        .nav-label {
+            color: #71809e;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .nav-item {
+            display: block;
+            width: 100%;
+            padding: 13px 12px;
+            margin-bottom: 7px;
+            border: none;
+            background: transparent;
+            color: #aab5cc;
+            text-align: left;
+            border-radius: 7px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #252d4a;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .user-info {
+            border-top: 1px solid #293451;
+            padding: 20px 10px 0;
+            margin-top: 20px;
+            color: #9ca8c0;
+            font-size: 13px;
+        }
+
+        .user-info button {
+            margin-top: 14px;
+            background: transparent;
+            color: #ff8888;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* Main content */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+        }
+
+        .topbar p {
+            color: #9ca8c0;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Dashboard */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #151c32;
+            border: 1px solid #293451;
+            padding: 22px;
+            border-radius: 10px;
+        }
+
+        .stat-card p {
+            color: #9ca8c0;
+            font-size: 13px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            margin-top: 12px;
+        }
+
+        .section-card {
+            background: #151c32;
+            border: 1px solid #293451;
+            border-radius: 10px;
+            padding: 23px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        /* Documents */
+
+        .document-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .document {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #1c2742;
+        }
+
+        .pdf-icon {
+            width: 42px;
+            height: 45px;
+            border-radius: 7px;
+            background: #472d45;
+            color: #ff8c9b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .document-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .document-details h3 {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .document-details p {
+            color: #9ca8c0;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .document-status {
+            font-size: 11px;
+            color: #72d69b;
+        }
+
+        /* Upload */
+
+        .upload-area {
+            border: 2px dashed #455275;
+            border-radius: 9px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .upload-area p {
+            color: #9ca8c0;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            color: #9ca8c0;
+        }
+
+        .primary-btn {
+            background: #7965f5;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary-btn:hover {
+            background: #6853e8;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        /* Chat */
+
+        .chat-box {
+            background: #151c32;
+            border: 1px solid #293451;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            height: 430px;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 13px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: #6654d9;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: #222d49;
+            color: #e1e6f2;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 12px;
+            padding: 18px;
+            border-top: 1px solid #293451;
+        }
+
+        .chat-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            background: #0d1427;
+            border: 1px solid #35415f;
+            border-radius: 7px;
+            color: white;
+            outline: none;
+        }
+
+        .chat-form input:focus {
+            border-color: #8b78ff;
+        }
+
+        .empty-state {
+            color: #9ca8c0;
+            font-size: 14px;
+        }
+
+        .dummy-note {
+            color: #8c99b4;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                padding: 25px 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav-item {
+                width: auto;
+                margin: 0;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .main {
+                padding: 22px 15px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="logo">DocuMind</div>
+
+        <nav>
+            <p class="nav-label">Workspace</p>
+
+            <button class="nav-item active" data-page="dashboard">
+                Dashboard
+            </button>
+
+            <button class="nav-item" data-page="chat">
+                Document Chat
+            </button>
+
+            <button class="nav-item" data-page="documents">
+                My Documents
+            </button>
+
+            <p class="nav-label" style="margin-top: 25px;">Account</p>
+
+            <button class="nav-item" data-page="settings">
+                Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-info">
+                <p>Signed in</p>
+                <button id="logoutBtn">Logout</button>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- Main area -->
+
+    <main class="main">
+
+        <!-- Dashboard -->
+
+        <section class="page active" id="dashboard">
+
+            <div class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your personal document workspace.</p>
+                </div>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <p>Total Documents</p>
+                    <h2 id="documentCount">3</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Questions Asked</p>
+                    <h2>24</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Storage Used</p>
+                    <h2>4.8 MB</h2>
+                </div>
+
+            </div>
+
+            <div class="section-card">
+
+                <h2 class="section-title">Recent Documents</h2>
+
+                <div class="document-list" id="recentDocuments"></div>
+
+                <p class="dummy-note">
+                    Sample document data for now. We'll connect this to the backend later.
+                </p>
+
+            </div>
+
+            <button class="primary-btn" data-goto="documents">
+                View All Documents
+            </button>
+
+        </section>
+
+
+        <!-- Document Chat -->
+
+        <section class="page" id="chat">
+
+            <div class="topbar">
+                <div>
+                    <h1>Document Chat</h1>
+                    <p>Ask questions about your uploaded documents.</p>
+                </div>
+            </div>
+
+            <div class="chat-box">
+
+                <div class="chat-messages" id="chatMessages">
+
+                    <div class="message bot-message">
+                        Hello! Ask me anything about your uploaded documents.
+                    </div>
+
+                </div>
+
+                <form class="chat-form" id="chatForm">
+
+                    <input
+                        type="text"
+                        id="question"
+                        placeholder="Ask a question..."
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" class="primary-btn" id="sendBtn">
+                        Send
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- My Documents -->
+
+        <section class="page" id="documents">
+
+            <div class="topbar">
+                <div>
+                    <h1>My Documents</h1>
+                    <p>Manage your uploaded PDF documents.</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+
+                <h2 class="section-title">Upload New Document</h2>
+
+                <div class="upload-area">
+
+                    <p>Select a PDF document to upload to your knowledge base.</p>
+
+                    <input
+                        type="file"
+                        id="pdfFile"
+                        accept=".pdf,application/pdf"
+                    >
+
+                    <br><br>
+
+                    <button class="primary-btn" id="uploadBtn">
+                        Upload Document
+                    </button>
+
+                    <p class="status" id="uploadStatus"></p>
+
+                </div>
+
+            </div>
+
+            <div class="section-card">
+
+                <h2 class="section-title">All Documents</h2>
+
+                <div class="document-list" id="allDocuments"></div>
+
+                <p class="dummy-note">
+                    This list is currently dummy data. Uploaded files are processed by your actual backend,
+                    but are not yet added to this displayed list.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Settings -->
+
+        <section class="page" id="settings">
+
+            <div class="topbar">
+                <div>
+                    <h1>Settings</h1>
+                    <p>Manage your account preferences.</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h2 class="section-title">Account Settings</h2>
+                <p class="empty-state">
+                    Settings functionality will be added later.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<script src="./config.js"></script>
+
+<script>
+
+    const token = sessionStorage.getItem("access_token");
+
+    if (!token) {
+        window.location.href = "login.html";
+    }
+
+
+    // Dummy document data
+
+    const documents = [
+        {
+            name: "The Lighthouse at Willow Bay.pdf",
+            size: "1.2 MB",
+            date: "21 Dec 2026",
+            status: "Processed"
+        },
+        {
+            name: "Machine Learning Notes.pdf",
+            size: "2.4 MB",
+            date: "18 Dec 2026",
+            status: "Processed"
+        },
+        {
+            name: "Research Paper.pdf",
+            size: "1.2 MB",
+            date: "15 Dec 2026",
+            status: "Processed"
+        }
+    ];
+
+
+    // Render document list
+
+    function renderDocuments() {
+
+        const recentContainer = document.getElementById("recentDocuments");
+        const allContainer = document.getElementById("allDocuments");
+
+        recentContainer.innerHTML = "";
+        allContainer.innerHTML = "";
+
+        documents.forEach((doc, index) => {
+
+            const html = `
+                <div class="document">
+
+                    <div class="pdf-icon">PDF</div>
+
+                    <div class="document-details">
+                        <h3>${escapeHTML(doc.name)}</h3>
+                        <p>${escapeHTML(doc.size)} · ${escapeHTML(doc.date)}</p>
+                    </div>
+
+                    <span class="document-status">
+                        ${escapeHTML(doc.status)}
+                    </span>
+
+                </div>
+            `;
+
+            allContainer.insertAdjacentHTML("beforeend", html);
+
+            if (index < 3) {
+                recentContainer.insertAdjacentHTML("beforeend", html);
+            }
+
+        });
+
+        document.getElementById("documentCount").textContent = documents.length;
+
+    }
+
+
+    // Escape document names before rendering HTML
+
+    function escapeHTML(value) {
+
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+
+    }
+
+
+    renderDocuments();
+
+
+    // Navigation
+
+    function showPage(pageId) {
+
+        document.querySelectorAll(".page").forEach(page => {
+            page.classList.remove("active");
+        });
+
+        document.querySelectorAll(".nav-item").forEach(button => {
+            button.classList.remove("active");
+        });
+
+        document.getElementById(pageId).classList.add("active");
+
+        const activeButton = document.querySelector(
+            `.nav-item[data-page="${pageId}"]`
+        );
+
+        if (activeButton) {
+            activeButton.classList.add("active");
+        }
+
+    }
+
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+
+        button.addEventListener("click", () => {
+            showPage(button.dataset.page);
+        });
+
+    });
+
+
+    document.querySelectorAll("[data-goto]").forEach(button => {
+
+        button.addEventListener("click", () => {
+            showPage(button.dataset.goto);
+        });
+
+    });
+
+
+    // Logout
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+
+        sessionStorage.removeItem("access_token");
+
+        window.location.href = "login.html";
+
+    });
+
+
+    // API response handling
+
+    async function readResponse(response) {
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || data.message || "Something went wrong."
+            );
+        }
+
+        return data;
+
+    }
+
+
+    // PDF upload
+
+    const pdfFile = document.getElementById("pdfFile");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+
+    uploadBtn.addEventListener("click", async () => {
+
+        const file = pdfFile.files[0];
+
+        if (!file) {
+
+            uploadStatus.style.color = "#ff7777";
+            uploadStatus.textContent = "Please select a PDF first.";
+
+            return;
+
+        }
+
+        if (
+            file.type !== "application/pdf" &&
+            !file.name.toLowerCase().endsWith(".pdf")
+        ) {
+
+            uploadStatus.style.color = "#ff7777";
+            uploadStatus.textContent = "Only PDF files are allowed.";
+
+            return;
+
+        }
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = "Uploading...";
+
+        uploadStatus.style.color = "#9ca8c0";
+        uploadStatus.textContent = "Processing your document...";
+
+        try {
+
+            const response = await fetch(`${window.API_URL}/upload`, {
+
+                method: "POST",
+
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+
+                body: formData
+
+            });
+
+            const data = await readResponse(response);
+
+            uploadStatus.style.color = "#72d69b";
+
+            uploadStatus.textContent =
+                data.message || "Document uploaded successfully!";
+
+            pdfFile.value = "";
+
+        } catch (error) {
+
+            uploadStatus.style.color = "#ff7777";
+            uploadStatus.textContent = error.message;
+
+        } finally {
+
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "Upload Document";
+
+        }
+
+    });
+
+
+    // Chat functionality
+
+    const chatForm = document.getElementById("chatForm");
+    const questionInput = document.getElementById("question");
+    const chatMessages = document.getElementById("chatMessages");
+    const sendBtn = document.getElementById("sendBtn");
+
+
+    function addMessage(text, type) {
+
+        const message = document.createElement("div");
+
+        message.classList.add("message", type);
+        message.textContent = text;
+
+        chatMessages.appendChild(message);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        return message;
+
+    }
+
+
+    // Extract answer from your actual API response
+
+    function extractAnswer(data) {
+
+        if (typeof data === "string") {
+            return data;
+        }
+
+        if (Array.isArray(data.answer)) {
+
+            return data.answer
+                .filter(item => item.type === "text")
+                .map(item => item.text)
+                .join("\n");
+
+        }
+
+        if (typeof data.answer === "string") {
+            return data.answer;
+        }
+
+        if (typeof data.response === "string") {
+            return data.response;
+        }
+
+        if (typeof data.message === "string") {
+            return data.message;
+        }
+
+        return null;
+
+    }
+
+
+    chatForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const question = questionInput.value.trim();
+
+        if (!question) return;
+
+        addMessage(question, "user-message");
+
+        questionInput.value = "";
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = "...";
+
+        const loadingMessage = addMessage(
+            "Thinking...",
+            "bot-message"
+        );
+
+        try {
+
+            const response = await fetch(`${API_URL}/chat`, {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "Authorization": `Bearer ${token}`
+
+                },
+
+                body: JSON.stringify({
+                    question: question
+                })
+
+            });
+
+            const data = await readResponse(response);
+
+            const answer = extractAnswer(data);
+
+            if (!answer) {
+                throw new Error("Unexpected response from the server.");
+            }
+
+            loadingMessage.textContent = answer;
+
+        } catch (error) {
+
+            loadingMessage.textContent = error.message;
+
+        } finally {
+
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send";
+
+            questionInput.focus();
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
