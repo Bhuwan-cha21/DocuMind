@@ -1,37 +1,15 @@
 
-import os
-
-from dotenv import load_dotenv
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_pinecone import PineconeVectorStore
 from langchain_google_genai import ChatGoogleGenerativeAI
-from pinecone import Pinecone
 from langchain_core.prompts import ChatPromptTemplate
 
+from qdrant_client import models
 
-load_dotenv()
+from rag.embeddings import embed_query
+from rag.vector_store import client, COLLECTION_NAME
 
-
-# Embedding model
-embedding_model = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2"
-)
+from core.config import settings
 
 
-# Pinecone
-pc = Pinecone(
-    api_key=os.getenv("PINECONE_API_KEY")
-)
-
-index = pc.Index("ragdemo")
-
-vectorstore = PineconeVectorStore(
-    index=index,
-    embedding=embedding_model
-)
-
-
-# Prompt
 prompt = ChatPromptTemplate.from_template("""
 Answer the question using only the information provided in the context.
 
@@ -45,33 +23,40 @@ Context:
 {context}
 """)
 
-
-# Gemini
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
-    google_api_key=os.getenv("GEMINI_API_KEY")
+    google_api_key=settings.gemini_api_key
 )
 
 
-# Ask question with user-specific retrieval
-def ask_question(question, user_id: str):
+def ask_question(question: str, user_id: str):
 
-    retriever = vectorstore.as_retriever(
-        search_kwargs={
-            "k": 3,
-            "filter": {
-                "user_id": user_id
-            }
-        }
+    # Convert question into embedding
+    query_vector = embed_query(question)
+
+    # Search Qdrant
+    results = client.query_points(
+        collection_name=COLLECTION_NAME,
+        query=query_vector,
+        query_filter=models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="user_id",
+                    match=models.MatchValue(value=str(user_id))
+                )
+            ]
+        ),
+        limit=3,
+        with_payload=True
     )
 
-    documents = retriever.invoke(question)
+    # Extract retrieved text
+    context = "\n\n".join(
+        point.payload["text"]
+        for point in results.points
+    )
 
-    context = ""
-
-    for doc in documents:
-        context += doc.page_content + "\n\n"
-
+    # Generate answer
     chain = prompt | llm
 
     response = chain.invoke({
